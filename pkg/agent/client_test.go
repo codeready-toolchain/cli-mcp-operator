@@ -478,7 +478,9 @@ func TestExecuteConcurrency(t *testing.T) {
 		seen[token] = r.URL.Path
 		mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(ExecResponse{Stdout: token, ExitCode: 0})
+		if encodeErr := json.NewEncoder(w).Encode(ExecResponse{Stdout: token, ExitCode: 0}); encodeErr != nil {
+			t.Errorf("encode response: %v", encodeErr)
+		}
 	}))
 	t.Cleanup(ts.Close)
 	client, host := newTestClient(t, ts)
