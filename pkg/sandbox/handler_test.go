@@ -68,7 +68,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("rejects when agent not assigned", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer anything")
 		rec := httptest.NewRecorder()
@@ -86,7 +87,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("rejects missing authorization header", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		rec := httptest.NewRecorder()
 
@@ -103,7 +105,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("rejects malformed authorization header", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Basic dXNlcjpwYXNz")
 		rec := httptest.NewRecorder()
@@ -121,7 +124,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("rejects wrong token", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "correct-secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "echo hi"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer wrong-secret")
 		rec := httptest.NewRecorder()
@@ -156,7 +160,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("rejects empty command", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: ""})
+		body, err := json.Marshal(agent.ExecRequest{Command: ""})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer secret")
 		rec := httptest.NewRecorder()
@@ -211,7 +216,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("executes command and returns stdout", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "echo hello_handler"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "echo hello_handler"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer secret")
 		rec := httptest.NewRecorder()
@@ -231,7 +237,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("returns non-zero exit code from failing command", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "(exit 42)"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "(exit 42)"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer secret")
 		rec := httptest.NewRecorder()
@@ -249,7 +256,8 @@ func TestHandleExec(t *testing.T) {
 	t.Run("captures stderr output", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "secret")
-		body, _ := json.Marshal(agent.ExecRequest{Command: "echo oops >&2"})
+		body, err := json.Marshal(agent.ExecRequest{Command: "echo oops >&2"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer secret")
 		rec := httptest.NewRecorder()
@@ -269,7 +277,8 @@ func TestHandleAssign(t *testing.T) {
 	t.Run("assigns token to unassigned agent", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "")
-		body, _ := json.Marshal(agent.AssignRequest{Token: "new-token"})
+		body, err := json.Marshal(agent.AssignRequest{Token: "new-token"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(body))
 		rec := httptest.NewRecorder()
 
@@ -285,7 +294,8 @@ func TestHandleAssign(t *testing.T) {
 	t.Run("returns 409 when already assigned", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "existing-token")
-		body, _ := json.Marshal(agent.AssignRequest{Token: "another-token"})
+		body, err := json.Marshal(agent.AssignRequest{Token: "another-token"})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(body))
 		rec := httptest.NewRecorder()
 
@@ -302,13 +312,15 @@ func TestHandleAssign(t *testing.T) {
 	t.Run("returns 409 on second assign attempt", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "")
-		body1, _ := json.Marshal(agent.AssignRequest{Token: "first-token"})
+		body1, err := json.Marshal(agent.AssignRequest{Token: "first-token"})
+		require.NoError(t, err)
 		req1 := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(body1))
 		rec1 := httptest.NewRecorder()
 		h.HandleAssign(rec1, req1)
 		require.Equal(t, http.StatusOK, rec1.Code)
 
-		body2, _ := json.Marshal(agent.AssignRequest{Token: "second-token"})
+		body2, err := json.Marshal(agent.AssignRequest{Token: "second-token"})
+		require.NoError(t, err)
 		req2 := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(body2))
 		rec2 := httptest.NewRecorder()
 
@@ -359,7 +371,8 @@ func TestHandleAssign(t *testing.T) {
 	t.Run("rejects empty token", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "")
-		body, _ := json.Marshal(agent.AssignRequest{Token: ""})
+		body, err := json.Marshal(agent.AssignRequest{Token: ""})
+		require.NoError(t, err)
 		req := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(body))
 		rec := httptest.NewRecorder()
 
@@ -378,13 +391,15 @@ func TestAssignThenExec(t *testing.T) {
 	t.Run("exec works after assign", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "")
-		assignBody, _ := json.Marshal(agent.AssignRequest{Token: "dynamic-token"})
+		assignBody, err := json.Marshal(agent.AssignRequest{Token: "dynamic-token"})
+		require.NoError(t, err)
 		assignReq := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(assignBody))
 		assignRec := httptest.NewRecorder()
 		h.HandleAssign(assignRec, assignReq)
 		require.Equal(t, http.StatusOK, assignRec.Code)
 
-		execBody, _ := json.Marshal(agent.ExecRequest{Command: "echo from_warm_pool"})
+		execBody, err := json.Marshal(agent.ExecRequest{Command: "echo from_warm_pool"})
+		require.NoError(t, err)
 		execReq := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(execBody))
 		execReq.Header.Set("Authorization", "Bearer dynamic-token")
 		execRec := httptest.NewRecorder()
@@ -403,13 +418,15 @@ func TestAssignThenExec(t *testing.T) {
 	t.Run("exec rejected with wrong token after assign", func(t *testing.T) {
 		// given
 		h := newTestHandler(t, "")
-		assignBody, _ := json.Marshal(agent.AssignRequest{Token: "correct-token"})
+		assignBody, err := json.Marshal(agent.AssignRequest{Token: "correct-token"})
+		require.NoError(t, err)
 		assignReq := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/assign", bytes.NewReader(assignBody))
 		assignRec := httptest.NewRecorder()
 		h.HandleAssign(assignRec, assignReq)
 		require.Equal(t, http.StatusOK, assignRec.Code)
 
-		execBody, _ := json.Marshal(agent.ExecRequest{Command: "echo should_fail"})
+		execBody, err := json.Marshal(agent.ExecRequest{Command: "echo should_fail"})
+		require.NoError(t, err)
 		execReq := httptest.NewRequestWithContext(testContext(t), http.MethodPost, "/exec", bytes.NewReader(execBody))
 		execReq.Header.Set("Authorization", "Bearer wrong-token")
 		execRec := httptest.NewRecorder()
