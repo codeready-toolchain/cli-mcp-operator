@@ -783,7 +783,9 @@ func TestExecuteCommand(t *testing.T) {
 			assert.Equal(t, 60, req.Timeout)
 
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(expectedResp)
+			if encodeErr := json.NewEncoder(w).Encode(expectedResp); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 
@@ -811,7 +813,9 @@ func TestExecuteCommand(t *testing.T) {
 		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			receivedToken = strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(agent.ExecResponse{})
+			if encodeErr := json.NewEncoder(w).Encode(agent.ExecResponse{}); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 
@@ -866,7 +870,9 @@ func TestExecuteCommand(t *testing.T) {
 			close(started)
 			<-release
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", ExitCode: 0})
+			if encodeErr := json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", ExitCode: 0}); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 
@@ -1134,7 +1140,9 @@ func TestExecuteCommandWaitsForAssignment(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", ExitCode: 0})
+			if encodeErr := json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", ExitCode: 0}); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 
@@ -1222,7 +1230,9 @@ func TestExecuteCommandWaitsForAssignment(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", Stderr: "warn\n", ExitCode: 0})
+			if encodeErr := json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", Stderr: "warn\n", ExitCode: 0}); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 
@@ -1270,7 +1280,9 @@ func TestExecuteCommandWaitsForAssignment(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "unexpected", ExitCode: 0})
+			if encodeErr := json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "unexpected", ExitCode: 0}); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 
@@ -1306,7 +1318,9 @@ func TestExecuteCommandWaitsForAssignment(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", Stderr: "warn\n", ExitCode: 0})
+			if encodeErr := json.NewEncoder(w).Encode(agent.ExecResponse{Stdout: "ok", Stderr: "warn\n", ExitCode: 0}); encodeErr != nil {
+				t.Errorf("encode response: %v", encodeErr)
+			}
 		}))
 		t.Cleanup(ts.Close)
 

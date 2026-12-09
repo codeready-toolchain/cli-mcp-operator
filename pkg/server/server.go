@@ -56,7 +56,9 @@ func NewMux(mcpServer *mcp.Server, cleaner SessionCleaner, checker HealthChecker
 
 	mux.HandleFunc("/live", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]string{"status": "alive"})
+		if err := json.NewEncoder(w).Encode(map[string]string{"status": "alive"}); err != nil {
+			logger.Error("failed to encode liveness response", "error", err)
+		}
 	})
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -66,17 +68,21 @@ func NewMux(mcpServer *mcp.Server, cleaner SessionCleaner, checker HealthChecker
 		w.Header().Set("Content-Type", "application/json")
 		if err := checker.CheckHealth(checkCtx); err != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
-			_ = json.NewEncoder(w).Encode(map[string]string{
+			if encodeErr := json.NewEncoder(w).Encode(map[string]string{
 				"status": "unhealthy",
 				"error":  err.Error(),
 				"time":   time.Now().Format(time.RFC3339),
-			})
+			}); encodeErr != nil {
+				logger.Error("failed to encode health response", "error", encodeErr)
+			}
 			return
 		}
-		_ = json.NewEncoder(w).Encode(map[string]string{
+		if err := json.NewEncoder(w).Encode(map[string]string{
 			"status": "healthy",
 			"time":   time.Now().Format(time.RFC3339),
-		})
+		}); err != nil {
+			logger.Error("failed to encode health response", "error", err)
+		}
 	})
 
 	mux.HandleFunc("DELETE /sessions/{id}", func(w http.ResponseWriter, r *http.Request) {
