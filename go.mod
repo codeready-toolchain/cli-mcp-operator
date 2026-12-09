@@ -1,6 +1,6 @@
 module github.com/codeready-toolchain/cli-mcp-operator
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/codeready-toolchain/mcp-common v0.0.0-20261112030844-de0f0cc45638
