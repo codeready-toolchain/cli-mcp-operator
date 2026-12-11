@@ -103,7 +103,9 @@ var _ = Describe("CliMcpInstance Controller", func() {
 		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: childName("oc"), Namespace: ns.Name}, &corev1.ServiceAccount{})).To(Succeed())
 		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: sandboxSAName("oc"), Namespace: ns.Name}, &corev1.ServiceAccount{})).To(Succeed())
 		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: clientSAName("oc"), Namespace: ns.Name}, &corev1.ServiceAccount{})).To(Succeed())
-		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: childName("oc"), Namespace: ns.Name}, &corev1.Service{})).To(Succeed())
+		mcpSvc := &corev1.Service{}
+		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: childName("oc"), Namespace: ns.Name}, mcpSvc)).To(Succeed())
+		Expect(mcpSvc.Labels).To(Equal(serverLabels("oc")))
 		Expect(k8sClient.Get(ctx, types.NamespacedName{Name: sandboxSAName("oc"), Namespace: ns.Name}, &networkingv1.NetworkPolicy{})).To(Succeed())
 
 		role := &rbacv1.Role{}
