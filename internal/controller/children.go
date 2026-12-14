@@ -176,7 +176,8 @@ func (r *CliMcpInstanceReconciler) applyService(ctx context.Context, inst *climc
 		Namespace: inst.Namespace,
 	}}
 	_, err := controllerutil.CreateOrUpdate(ctx, r.Client, svc, func() error {
-		svc.Labels = instanceLabels(inst.Name)
+		// component=server keeps Prometheus off the credential-proxy Service, which shares the instance label.
+		svc.Labels = serverLabels(inst.Name)
 		if svc.Annotations == nil {
 			svc.Annotations = map[string]string{}
 		}
